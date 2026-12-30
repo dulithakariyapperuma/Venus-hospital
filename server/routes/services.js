@@ -4,6 +4,19 @@ import { requireAuth } from "../middleware/auth.js";
 
 const router = express.Router();
 
+// A service link is rendered into an <a href>. Restrict it to a site-relative
+// path so it can never carry a javascript: or data: URL, and so it cannot be
+// turned into an off-site redirect. Protocol-relative ("//evil.tld") is
+// rejected too.
+function validLink(value) {
+  return (
+    typeof value === "string" &&
+    value.startsWith("/") &&
+    !value.startsWith("//") &&
+    value.length <= 255
+  );
+}
+
 // Public: list all services, in admin-defined order
 router.get("/", async (req, res) => {
   try {
@@ -23,6 +36,10 @@ router.post("/", requireAuth, async (req, res) => {
     return res.status(400).json({ error: "title and link are required" });
   }
 
+  if (!validLink(link)) {
+    return res.status(400).json({ error: "link must be a site-relative path, e.g. /services/opd" });
+  }
+
   try {
     const [result] = await pool.query(
       "INSERT INTO services (title, description, image, link, sort_order) VALUES (?, ?, ?, ?, ?)",
@@ -39,6 +56,10 @@ router.post("/", requireAuth, async (req, res) => {
 // Admin: update
 router.put("/:id", requireAuth, async (req, res) => {
   const { title, description, image, link, sort_order } = req.body || {};
+
+  if (!validLink(link)) {
+    return res.status(400).json({ error: "link must be a site-relative path, e.g. /services/opd" });
+  }
 
   try {
     const [result] = await pool.query(

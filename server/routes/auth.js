@@ -1,7 +1,9 @@
 import express from "express";
 import bcrypt from "bcryptjs";
+import crypto from "crypto";
 import pool from "../db.js";
 import { signToken, requireAuth, COOKIE_NAME } from "../middleware/auth.js";
+import { loginLimiter } from "../middleware/rateLimit.js";
 
 const router = express.Router();
 
@@ -15,23 +17,33 @@ const cookieOptions = {
   path: "/",
 };
 
-router.post("/login", async (req, res) => {
+// A bcrypt hash of a random value nobody can supply, at the same cost factor
+// the real hashes use. Compared against when the email does not exist, so a
+// bad email costs the same time as a bad password and the response time stops
+// revealing which accounts are real.
+const DUMMY_HASH = bcrypt.hashSync(crypto.randomBytes(32).toString("hex"), 12);
+
+router.post("/login", loginLimiter, async (req, res) => {
   const { email, password } = req.body || {};
 
-  if (!email || !password) {
+  if (typeof email !== "string" || typeof password !== "string" || !email || !password) {
     return res.status(400).json({ error: "Email and password are required" });
   }
 
+  if (email.length > 320 || password.length > 200) {
+    return res.status(400).json({ error: "Invalid email or password" });
+  }
+
   try {
-    const [rows] = await pool.query("SELECT * FROM users WHERE email = ? LIMIT 1", [email]);
+    const [rows] = await pool.query(
+      "SELECT id, email, password_hash FROM users WHERE email = ? LIMIT 1",
+      [email]
+    );
     const user = rows[0];
 
-    if (!user) {
-      return res.status(401).json({ error: "Invalid email or password" });
-    }
+    const match = await bcrypt.compare(password, user ? user.password_hash : DUMMY_HASH);
 
-    const match = await bcrypt.compare(password, user.password_hash);
-    if (!match) {
+    if (!user || !match) {
       return res.status(401).json({ error: "Invalid email or password" });
     }
 
