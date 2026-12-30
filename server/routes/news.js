@@ -1,10 +1,19 @@
 import express from "express";
 import pool from "../db.js";
 import { requireAuth } from "../middleware/auth.js";
+import { sanitizeArticleHtml, stripHtml } from "../lib/sanitizeHtml.js";
 
 const router = express.Router();
 
 const SELECT_COLUMNS = "id, title, excerpt, content, image, category, author, post_date AS date, created_at, updated_at";
+
+// Article HTML is rendered with dangerouslySetInnerHTML on the public site, so
+// it is filtered on the way out as well as on the way in. Filtering on read is
+// what protects against rows written before this was added.
+function cleanPost(row) {
+  if (!row) return row;
+  return { ...row, content: sanitizeArticleHtml(row.content) };
+}
 
 // Public: list news posts (most recent first). Supports ?limit=3
 router.get("/", async (req, res) => {
@@ -13,7 +22,7 @@ router.get("/", async (req, res) => {
     const sql = `SELECT ${SELECT_COLUMNS} FROM news_posts ORDER BY created_at DESC${limit ? " LIMIT ?" : ""}`;
     const params = limit ? [limit] : [];
     const [rows] = await pool.query(sql, params);
-    res.json(rows);
+    res.json(rows.map(cleanPost));
   } catch (err) {
     console.error("Error fetching news:", err);
     res.status(500).json({ error: "Failed to load news posts" });
@@ -34,7 +43,7 @@ router.get("/:id", async (req, res) => {
       [post.category, post.id]
     );
 
-    res.json({ post, related });
+    res.json({ post: cleanPost(post), related: related.map(cleanPost) });
   } catch (err) {
     console.error("Error fetching news post:", err);
     res.status(500).json({ error: "Failed to load post" });
@@ -52,10 +61,18 @@ router.post("/", requireAuth, async (req, res) => {
   try {
     const [result] = await pool.query(
       "INSERT INTO news_posts (title, excerpt, content, image, category, author, post_date) VALUES (?, ?, ?, ?, ?, ?, ?)",
-      [title, excerpt, content, image || "", category, author || "Venus Hospital", date || ""]
+      [
+        stripHtml(title),
+        stripHtml(excerpt),
+        sanitizeArticleHtml(content),
+        stripHtml(image) || "",
+        stripHtml(category),
+        stripHtml(author) || "Venus Hospital",
+        stripHtml(date) || "",
+      ]
     );
     const [rows] = await pool.query(`SELECT ${SELECT_COLUMNS} FROM news_posts WHERE id = ?`, [result.insertId]);
-    res.status(201).json(rows[0]);
+    res.status(201).json(cleanPost(rows[0]));
   } catch (err) {
     console.error("Error creating news post:", err);
     res.status(500).json({ error: "Failed to create post" });
@@ -69,7 +86,16 @@ router.put("/:id", requireAuth, async (req, res) => {
   try {
     const [result] = await pool.query(
       "UPDATE news_posts SET title = ?, excerpt = ?, content = ?, image = ?, category = ?, author = ?, post_date = ? WHERE id = ?",
-      [title, excerpt, content, image, category, author, date, req.params.id]
+      [
+        stripHtml(title),
+        stripHtml(excerpt),
+        sanitizeArticleHtml(content),
+        stripHtml(image),
+        stripHtml(category),
+        stripHtml(author),
+        stripHtml(date),
+        req.params.id,
+      ]
     );
 
     if (result.affectedRows === 0) {
@@ -77,7 +103,7 @@ router.put("/:id", requireAuth, async (req, res) => {
     }
 
     const [rows] = await pool.query(`SELECT ${SELECT_COLUMNS} FROM news_posts WHERE id = ?`, [req.params.id]);
-    res.json(rows[0]);
+    res.json(cleanPost(rows[0]));
   } catch (err) {
     console.error("Error updating news post:", err);
     res.status(500).json({ error: "Failed to update post" });
