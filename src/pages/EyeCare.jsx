@@ -1,6 +1,6 @@
 import { Layout } from "@/components/layout/Layout";
 import { SEOHead } from "@/components/SEOHead";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -108,8 +108,35 @@ const products = [
 ];
 
 const EyeCare = () => {
-  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // The category lives in the URL so the nav dropdown can link straight to
+  // one ("/eye-care?category=kids") and so a filtered view can be shared.
+  const requested = searchParams.get("category");
+  const selectedCategory = categories.some((c) => c.id === requested) ? requested : "all";
+
+  const setSelectedCategory = (id) => {
+    const next = new URLSearchParams(searchParams);
+    if (id === "all") next.delete("category");
+    else next.set("category", id);
+    setSearchParams(next, { replace: true });
+  };
   const [currentBanner, setCurrentBanner] = useState(0);
+
+  // Arriving from the nav with a category set: bring the collection into
+  // view, otherwise the page opens at the top and the filter looks inert.
+  useEffect(() => {
+    if (!requested) return;
+    // Deferred a frame: on a cross-page navigation ScrollToTop jumps to the
+    // top on the same tick, and would otherwise undo this.
+    const frame = requestAnimationFrame(() => {
+      document.getElementById("collection")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [requested]);
 
   // Auto-advance banner slideshow
   useEffect(() => {
@@ -237,7 +264,7 @@ const EyeCare = () => {
       </section>
 
       {/* Product Showcase */}
-      <section className="py-20 bg-background">
+      <section id="collection" className="scroll-mt-28 py-20 bg-background">
         <div className="container mx-auto px-4">
           <div className="text-center mb-10">
             <h2 className="text-3xl font-heading font-bold text-foreground">
@@ -322,7 +349,7 @@ const EyeCare = () => {
       </section>
 
       {/* Visit Us CTA */}
-      <section className="py-16 bg-muted">
+      <section id="visit-us" className="scroll-mt-28 py-16 bg-muted">
         <div className="container mx-auto px-4">
           <div className="bg-card rounded-2xl p-8 md:p-12 border border-border shadow-card">
             <div className="grid md:grid-cols-2 gap-8 items-center">

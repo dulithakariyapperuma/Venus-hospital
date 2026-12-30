@@ -48,10 +48,12 @@ const navItems = [
     href: "/eye-care",
     icon: Eye,
     children: [
-      { label: "Eye Examinations", href: "/eye-care" },
-      { label: "Frames & Sunglasses", href: "/eye-care" },
-      { label: "Reading Glasses", href: "/eye-care" },
-      { label: "Kids Eyewear", href: "/eye-care" },
+      // Each entry needs its own destination: all four used to point at a
+        // bare "/eye-care", so on that page clicking one did nothing.
+        { label: "Eye Examinations", href: "/eye-care#visit-us" },
+      { label: "Frames & Sunglasses", href: "/eye-care?category=frames" },
+      { label: "Reading Glasses", href: "/eye-care?category=reading" },
+      { label: "Kids Eyewear", href: "/eye-care?category=kids" },
     ],
   },
   { label: "BOOK APPOINTMENT", isModal: true, icon: Calendar },
