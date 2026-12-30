@@ -12,6 +12,7 @@ import servicesRoutes from "./routes/services.js";
 import settingsRoutes from "./routes/settings.js";
 import mediaRoutes, { UPLOADS_DIR } from "./routes/media.js";
 import contactRoutes from "./routes/contact.js";
+import careersRoutes from "./routes/careers.js";
 import { apiLimiter } from "./middleware/rateLimit.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -80,6 +81,13 @@ app.use("/api/services", servicesRoutes);
 app.use("/api/settings", settingsRoutes);
 app.use("/api/media", mediaRoutes);
 app.use("/api/contact", contactRoutes);
+app.use("/api/careers", careersRoutes);
+
+// Unknown API routes answer with JSON, not Express's default HTML 404 page,
+// so API clients always get a parseable body.
+app.use("/api", (req, res) => {
+  res.status(404).json({ error: "Not found" });
+});
 
 // Serve the built frontend (npm run build outputs to /dist)
 const distDir = path.join(__dirname, "..", "dist");

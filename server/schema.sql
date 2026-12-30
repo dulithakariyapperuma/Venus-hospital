@@ -44,6 +44,9 @@ CREATE TABLE IF NOT EXISTS site_settings (
   address VARCHAR(500) DEFAULT '55A Colombo Road, Avissawella, Sri Lanka',
   operating_hours VARCHAR(255) DEFAULT 'Hospital: 6am-10pm | OPD: 8am-8pm',
   tagline VARCHAR(255) DEFAULT 'Trusted Care, Compassionate Healing.',
+  facebook_url VARCHAR(500) DEFAULT '',
+  youtube_url VARCHAR(500) DEFAULT '',
+  linkedin_url VARCHAR(500) DEFAULT '',
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT single_row CHECK (id = 1)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

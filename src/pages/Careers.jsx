@@ -7,6 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import { careersApi } from "@/lib/api";
+
+const MAX_RESUME_BYTES = 5 * 1024 * 1024;
 
 const jobListings = [
   {
@@ -80,8 +83,16 @@ const Careers = () => {
     mobile: "",
     message: "",
   });
+  // The File object itself is kept, not just its name - it is what gets uploaded.
+  const [resumeFile, setResumeFile] = useState(null);
   const [fileName, setFileName] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const clearResume = (input) => {
+    if (input) input.value = "";
+    setResumeFile(null);
+    setFileName("");
+  };
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -90,34 +101,73 @@ const Careers = () => {
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
-    if (file) {
-      if (file.type === "application/pdf") {
-        setFileName(file.name);
-      } else {
-        toast({
-          title: "Invalid file type",
-          description: "Please upload a PDF file only.",
-          variant: "destructive",
-        });
-        e.target.value = "";
-      }
+    if (!file) return;
+
+    if (file.type !== "application/pdf") {
+      toast({
+        title: "Invalid file type",
+        description: "Please upload a PDF file only.",
+        variant: "destructive",
+      });
+      clearResume(e.target);
+      return;
     }
+
+    if (file.size > MAX_RESUME_BYTES) {
+      toast({
+        title: "File too large",
+        description: "Your CV must be smaller than 5MB.",
+        variant: "destructive",
+      });
+      clearResume(e.target);
+      return;
+    }
+
+    setResumeFile(file);
+    setFileName(file.name);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // Checked here rather than with `required` on the input: that input is
+    // visually hidden behind its label, and the browser cannot focus a hidden
+    // control to show a validation bubble - it just refuses to submit with no
+    // feedback at all.
+    if (!resumeFile) {
+      toast({
+        title: "CV required",
+        description: "Please attach your CV as a PDF before submitting.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setIsSubmitting(true);
 
-    // Simulate form submission
-    setTimeout(() => {
+    try {
+      await careersApi.apply({
+        ...formData,
+        position: selectedJob.title,
+        resume: resumeFile,
+      });
+
       toast({
-        title: "Application Submitted!",
+        title: "Application submitted",
         description: `Thank you for applying for the ${selectedJob.title} position. We will contact you soon.`,
       });
       setFormData({ fullName: "", email: "", mobile: "", message: "" });
-      setFileName("");
+      clearResume(document.getElementById("resume"));
+    } catch (error) {
+      toast({
+        title: "Could not submit your application",
+        description:
+          error.message || "Something went wrong. Please try again, or email us your CV directly.",
+        variant: "destructive",
+      });
+    } finally {
       setIsSubmitting(false);
-    }, 1500);
+    }
   };
 
   // Build JobPosting JSON-LD for each listing
@@ -317,10 +367,9 @@ const Careers = () => {
                         id="resume"
                         name="resume"
                         type="file"
-                        accept=".pdf"
-                        required
+                        accept="application/pdf"
                         onChange={handleFileChange}
-                        className="hidden"
+                        className="sr-only"
                       />
                     </div>
                   </div>

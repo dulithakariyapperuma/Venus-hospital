@@ -18,7 +18,10 @@ export const SettingsManager = () => {
         email: "Venusprivatehospital@gmail.com",
         address: "55A Colombo Road, Avissawella, Sri Lanka",
         operating_hours: "Hospital: 6am-10pm | OPD: 8am-8pm",
-        tagline: "Trusted Care, Compassionate Healing."
+        tagline: "Trusted Care, Compassionate Healing.",
+        facebook_url: "",
+        youtube_url: "",
+        linkedin_url: ""
     });
 
     useEffect(() => {
@@ -136,6 +139,32 @@ export const SettingsManager = () => {
                                 onChange={(e) => setSettings({ ...settings, tagline: e.target.value })}
                                 required
                             />
+                        </div>
+
+                        <div className="pt-4 border-t">
+                            <h3 className="font-semibold mb-1">Social Profiles</h3>
+                            <p className="text-sm text-muted-foreground mb-4">
+                                Full https:// links to the hospital&apos;s own pages. Leave a field
+                                empty to hide that icon from the top bar.
+                            </p>
+                            <div className="grid gap-4 md:grid-cols-3">
+                                {[
+                                    ["facebook_url", "Facebook", "https://www.facebook.com/yourpage"],
+                                    ["youtube_url", "YouTube", "https://www.youtube.com/@yourchannel"],
+                                    ["linkedin_url", "LinkedIn", "https://www.linkedin.com/company/yourcompany"],
+                                ].map(([key, label, placeholder]) => (
+                                    <div className="space-y-2" key={key}>
+                                        <Label htmlFor={key}>{label}</Label>
+                                        <Input
+                                            id={key}
+                                            type="url"
+                                            placeholder={placeholder}
+                                            value={settings[key] ?? ""}
+                                            onChange={(e) => setSettings({ ...settings, [key]: e.target.value })}
+                                        />
+                                    </div>
+                                ))}
+                            </div>
                         </div>
 
                         <div className="pt-4 border-t flex justify-end">

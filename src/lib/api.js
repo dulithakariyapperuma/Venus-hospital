@@ -62,3 +62,18 @@ export const mediaApi = {
 export const contactApi = {
   send: (data) => request("/contact", { method: "POST", body: JSON.stringify(data) }),
 };
+
+export const careersApi = {
+  // Multipart, because the CV is a real file upload. The request helper omits
+  // the JSON Content-Type for FormData so the browser sets the boundary.
+  apply: ({ fullName, email, mobile, message, position, resume }) => {
+    const formData = new FormData();
+    formData.append("fullName", fullName);
+    formData.append("email", email);
+    formData.append("mobile", mobile);
+    formData.append("message", message || "");
+    formData.append("position", position || "");
+    formData.append("resume", resume);
+    return request("/careers", { method: "POST", body: formData });
+  },
+};

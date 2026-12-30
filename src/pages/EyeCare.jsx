@@ -341,7 +341,7 @@ const EyeCare = () => {
                   </div>
                   <div className="flex items-center gap-3 text-foreground">
                     <Phone className="h-5 w-5 text-primary" />
-                    <span>+94 11 234 5678</span>
+                    <span>075 3222 096</span>
                   </div>
                   <div className="flex items-center gap-3 text-foreground">
                     <Clock className="h-5 w-5 text-primary" />
@@ -351,7 +351,7 @@ const EyeCare = () => {
               </div>
               <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-end">
                 <Button asChild size="lg">
-                  <a href="tel:+94112345678">
+                  <a href="tel:+94753222096">
                     <Phone className="mr-2 h-5 w-5" />
                     Call to Inquire
                   </a>
