@@ -9,7 +9,7 @@ const slides = [
     image: "https://res.cloudinary.com/doqyzcyl5/image/upload/v1767678731/IMG_5476_hagamm.jpg",
     title: "Welcome to Venus Hospital",
     subtitle: "Trusted Healthcare in Avissawella",
-    description: "Providing round-the-clock medical care with experienced doctors and modern facilities since 1995.",
+    description: "Providing round-the-clock medical care with experienced doctors and modern facilities since 2014.",
     icon: Heart,
     primaryBtn: { text: "Book an Appointment", useModal: true },
     secondaryBtn: { text: "Explore Services", link: "/services" },

@@ -77,7 +77,7 @@ const SkinClinic = () => {
                     { name: "Chemical Peels Treatment Guide", link: "https://ljhospitals.com/transform-your-skin-with-chemical-peels-at-dr-lj-cosmetic-clinic/", external: true },
                     { name: "Laboratory", link: "/services/laboratory" },
                     { name: "Pharmacy", link: "/services/pharmacy" },
-                    { name: "Channeling Center", link: "/services/channeling" },
+                    { name: "Doctor Channeling & OPD", link: "/services/opd" },
                 ]}
                 brandAffiliation={{
                     image: "https://res.cloudinary.com/doqyzcyl5/image/upload/v1770488653/Gemini_Generated_Image_wrr7x6wrr7x6wrr7_soajkf.png",

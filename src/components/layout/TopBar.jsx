@@ -8,6 +8,15 @@ const TopBar = () => {
   const telHref = `tel:${settings.phone_primary.replace(/[^+\d]/g, "")}`;
   const mailHref = `mailto:${settings.email}`;
 
+  // Driven by site settings rather than hardcoded. An icon is only rendered
+  // once a real profile URL has been set in the admin panel - previously
+  // these pointed at facebook.com / youtube.com / linkedin.com themselves.
+  const socialLinks = [
+    { key: "facebook", href: settings.facebook_url, label: "Venus Hospital on Facebook", Icon: Facebook },
+    { key: "youtube", href: settings.youtube_url, label: "Venus Hospital on YouTube", Icon: Youtube },
+    { key: "linkedin", href: settings.linkedin_url, label: "Venus Hospital on LinkedIn", Icon: Linkedin },
+  ].filter((s) => typeof s.href === "string" && /^https:\/\//.test(s.href));
+
   return (
 
 
@@ -45,19 +54,25 @@ const TopBar = () => {
             <Mail className="w-4 h-4" />
             <a href={mailHref} className="hover:underline">{settings.email}</a>
           </div>
-          <span className="hidden lg:inline">|</span>
-          <div className="hidden lg:flex items-center gap-3">
-            <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" className="hover:text-primary-foreground/80">
-              <Facebook className="w-4 h-4" />
-            </a>
-            <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" className="hover:text-primary-foreground/80">
-              <Youtube className="w-4 h-4" />
-            </a>
-            <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="hover:text-primary-foreground/80">
-              <Linkedin className="w-4 h-4" />
-
-            </a>
-          </div>
+          {socialLinks.length > 0 && (
+            <>
+              <span className="hidden lg:inline">|</span>
+              <div className="hidden lg:flex items-center gap-3">
+                {socialLinks.map(({ key, href, label, Icon }) => (
+                  <a
+                    key={key}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    className="hover:text-primary-foreground/80"
+                  >
+                    <Icon className="w-4 h-4" />
+                  </a>
+                ))}
+              </div>
+            </>
+          )}
         </div>
       </div>
     </div>

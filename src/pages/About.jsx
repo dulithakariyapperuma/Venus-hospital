@@ -104,7 +104,7 @@ const About = () => {
       </section>
 
       {/* Hospital Overview with Image */}
-      <section className="py-16 md:py-20 bg-background">
+      <section id="team" className="scroll-mt-28 py-16 md:py-20 bg-background">
         <div className="container mx-auto px-4">
           <div className="max-w-6xl mx-auto">
             <div className="grid lg:grid-cols-2 gap-12 items-center mb-16">
@@ -303,7 +303,7 @@ const About = () => {
       </section>
 
       {/* Vision & Mission */}
-      <section className="py-16 md:py-20 bg-background">
+      <section id="vision" className="scroll-mt-28 py-16 md:py-20 bg-background">
         <div className="container mx-auto px-4">
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-12">
@@ -347,7 +347,7 @@ const About = () => {
       </section>
 
       {/* Core Values */}
-      <section className="py-16 md:py-20 bg-muted">
+      <section id="values" className="scroll-mt-28 py-16 md:py-20 bg-muted">
         <div className="container mx-auto px-4">
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-12">

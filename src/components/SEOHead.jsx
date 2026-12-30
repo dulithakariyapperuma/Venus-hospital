@@ -23,7 +23,14 @@ export function SEOHead({
   jsonLd,
   breadcrumbs,
 }) {
-  const fullTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
+  // Most page titles already name the hospital (e.g. "Insurance Partners |
+  // Venus Hospital Avissawella"); appending the site name again produced
+  // "... | Venus Hospital Avissawella | Venus Hospital".
+  const fullTitle = !title
+    ? SITE_NAME
+    : title.includes(SITE_NAME)
+      ? title
+      : `${title} | ${SITE_NAME}`;
   const canonicalUrl = canonical ? `${BASE_URL}${canonical}` : undefined;
   const ogImg = ogImage || DEFAULT_OG_IMAGE;
 

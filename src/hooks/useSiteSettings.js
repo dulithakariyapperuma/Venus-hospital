@@ -12,6 +12,11 @@ const DEFAULT_SETTINGS = {
   address: "55A Colombo Road, Avissawella, Sri Lanka",
   operating_hours: "Hospital: 6am-10pm | OPD: 8am-8pm",
   tagline: "Trusted Care, Compassionate Healing.",
+  // Empty by default: each social icon stays hidden until a real
+  // profile URL is saved in the admin panel.
+  facebook_url: "",
+  youtube_url: "",
+  linkedin_url: "",
 };
 
 // Shared across Header/Footer/TopBar/Contact via react-query's cache, so the

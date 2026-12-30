@@ -161,8 +161,10 @@ const Services = () => {
               {services.map((service) => (
                 <Link
                   key={service.title}
+                  // Lets /services#laboratory (and friends) scroll to this card.
+                  id={(service.link || "").split("/").filter(Boolean).pop()}
                   to={service.link}
-                  className="group relative rounded-2xl overflow-hidden min-h-[380px] flex flex-col justify-end shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
+                  className="scroll-mt-28 group relative rounded-2xl overflow-hidden min-h-[380px] flex flex-col justify-end shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
                 >
                   {/* Background Image */}
                   <div

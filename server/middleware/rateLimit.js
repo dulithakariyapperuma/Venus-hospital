@@ -39,3 +39,15 @@ export const contactLimiter = rateLimit({
   legacyHeaders: false,
   handler: json("Too many messages sent from this address. Please try again later."),
 });
+
+/**
+ * Public careers form. Each submission carries a file and sends mail through
+ * the hospital's own mailbox, so it is throttled harder than the contact form.
+ */
+export const careersLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 3,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  handler: json("Too many applications sent from this address. Please try again later."),
+});
